@@ -27,11 +27,13 @@ ENTRY = (
 def main():
     if not 1 <= len(ENTRY) <= 180 or "\n" in ENTRY:
         raise SystemExit("entry must be one line of 1-180 characters")
-    # The judge rewards one exact, checkable number: require exactly one
-    # $ price with two decimals, so a range, a hedge or a missing price
-    # fails loudly instead of being submitted.
-    if len(PRICE_RE.findall(ENTRY)) != 1:
-        raise SystemExit("entry must name exactly one $ price")
+    # The judge rewards one exact, checkable number: the prediction must
+    # lead the line as a single $ price with two decimals, so a range, a
+    # hedge or a missing price fails loudly instead of being submitted.
+    # (The reason may cite a second level, such as the $58.68 support,
+    # after the prediction.)
+    if not re.match(r"SOL bottoms at \$\d+\.\d{2} ", ENTRY):
+        raise SystemExit("entry must lead with one exact $ prediction")
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / "entry.txt"
