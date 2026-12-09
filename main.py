@@ -12,7 +12,10 @@ support gives way and the slide extends to $57.50 on thin holiday
 liquidity -- one exact number, a concrete level, no hedge.
 """
 import os
+import re
 from pathlib import Path
+
+PRICE_RE = re.compile(r"\$\d+\.\d{2}")
 
 ENTRY = (
     "SOL bottoms at $57.50 in the next 24 hours \u2014 the $58.68 support "
@@ -24,6 +27,11 @@ ENTRY = (
 def main():
     if not 1 <= len(ENTRY) <= 180 or "\n" in ENTRY:
         raise SystemExit("entry must be one line of 1-180 characters")
+    # The judge rewards one exact, checkable number: require exactly one
+    # $ price with two decimals, so a range, a hedge or a missing price
+    # fails loudly instead of being submitted.
+    if len(PRICE_RE.findall(ENTRY)) != 1:
+        raise SystemExit("entry must name exactly one $ price")
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / "entry.txt"
